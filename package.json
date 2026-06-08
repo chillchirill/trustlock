@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
+    "build:file": "vite build --mode file",
     "preview": "vite preview --host 127.0.0.1",
     "test:ui": "vitest run",
     "compile": "hardhat compile",
