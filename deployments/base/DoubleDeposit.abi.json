@@ -1,0 +1,104 @@
+[
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "create",
+    "inputs": [
+      { "type": "address", "name": "initiator", "indexed": true },
+      { "type": "address", "name": "oponent", "indexed": true },
+      { "type": "uint256", "name": "index", "indexed": false }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "oponent",
+    "inputs": [
+      { "type": "address", "name": "initiator", "indexed": true },
+      { "type": "address", "name": "oponent", "indexed": true },
+      { "type": "uint256", "name": "index", "indexed": false }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "withdraw",
+    "inputs": [
+      { "type": "address", "name": "initiator", "indexed": true },
+      { "type": "address", "name": "oponent", "indexed": true },
+      { "type": "uint256", "name": "index", "indexed": false }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "createErc20",
+    "constant": false,
+    "payable": false,
+    "inputs": [
+      { "type": "address", "name": "_coin" },
+      { "type": "address", "name": "_oponent" },
+      { "type": "uint128", "name": "_AmountInitiator" },
+      { "type": "uint128", "name": "_planedAmountOponent" }
+    ],
+    "outputs": [{ "type": "uint256", "name": "index" }]
+  },
+  {
+    "type": "function",
+    "name": "createEth",
+    "constant": false,
+    "stateMutability": "payable",
+    "payable": true,
+    "inputs": [
+      { "type": "address", "name": "_oponent" },
+      { "type": "uint128", "name": "_planedAmountOponent" }
+    ],
+    "outputs": [{ "type": "uint256", "name": "index" }]
+  },
+  {
+    "type": "function",
+    "name": "getSecDep",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [{ "type": "uint256", "name": "index" }],
+    "outputs": [
+      {
+        "type": "tuple",
+        "name": "",
+        "components": [
+          { "type": "address", "name": "initiator" },
+          { "type": "address", "name": "oponent" },
+          { "type": "uint128", "name": "AmountInitiator" },
+          { "type": "uint128", "name": "planedAmountOponent" },
+          { "type": "bool", "name": "oponentDeposit" },
+          { "type": "address", "name": "coin" }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "oponentDepositErc20",
+    "constant": false,
+    "payable": false,
+    "inputs": [{ "type": "uint256", "name": "index" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "oponentDepositEth",
+    "constant": false,
+    "stateMutability": "payable",
+    "payable": true,
+    "inputs": [{ "type": "uint256", "name": "index" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "withdrawBoth",
+    "constant": false,
+    "payable": false,
+    "inputs": [{ "type": "uint256", "name": "index" }],
+    "outputs": []
+  }
+]
