@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { BASE_TOKENS } from "../config/tokens";
 import {
   connectEip1193Provider,
@@ -188,6 +189,13 @@ export default function App() {
 
   const notice = walletError || message;
   const noticeClass = walletError ? "notice danger" : "notice";
+  const dismissNotice = useCallback(() => {
+    if (walletError) {
+      setWalletError("");
+    } else {
+      setMessage("");
+    }
+  }, [walletError]);
 
   const riskModalHandlers = useMemo(
     () => ({
@@ -215,7 +223,19 @@ export default function App() {
         onConnectWalletConnect={connectWalletConnect}
       />
 
-      {notice && <div className={noticeClass}>{notice}</div>}
+      {notice && (
+        <div className={noticeClass}>
+          <span>{notice}</span>
+          <button
+            type="button"
+            className="notice-close"
+            aria-label="Dismiss notification"
+            onClick={dismissNotice}
+          >
+            <X size={17} />
+          </button>
+        </div>
+      )}
 
       <CreateLockPanel
         account={account}
