@@ -1,16 +1,32 @@
 {
-  "name": "double-deposit-base-deploy",
+  "name": "trustlock-base",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test:ui": "vitest run",
     "compile": "hardhat compile",
     "deploy:base": "hardhat run scripts/deploy.js --network base"
   },
+  "dependencies": {
+    "@walletconnect/ethereum-provider": "^2.21.1",
+    "ethers": "^6.15.0",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^4.0.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@vitejs/plugin-react": "^4.3.4",
     "dotenv": "^16.4.7",
-    "ethers": "^6.15.0",
-    "hardhat": "^3.0.0"
+    "hardhat": "^3.0.0",
+    "jsdom": "^25.0.1",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
   }
 }

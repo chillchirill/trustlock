@@ -6,6 +6,10 @@ coverage/
 dist/
 build/
 package-lock.json
+logs/
+.vite/
+vite-dev.log
+hardhat-node.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
