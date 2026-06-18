@@ -1,0 +1,13 @@
+{
+  "network": "localhost",
+  "chainId": 31337,
+  "contractName": "CreatorAccess",
+  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "owner": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "tokens": {
+    "usdt": "0x1000000000000000000000000000000000000001",
+    "usdc": "0x1000000000000000000000000000000000000002",
+    "eurc": "0x1000000000000000000000000000000000000003"
+  },
+  "deploymentTransaction": "0x0fb6b4780c870d679b07a526fe0d49c6d7b572dc7a95e0473beb9f63372a097d"
+}

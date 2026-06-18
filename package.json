@@ -8,6 +8,9 @@
     "build": "vite build",
     "build:file": "vite build --mode file",
     "preview": "vite preview --host 127.0.0.1",
+    "hardhat:node": "hardhat node --chain-id 31337 --hostname 127.0.0.1",
+    "deploy:hardhat": "hardhat run scripts/deploy-local.js --network localhost",
+    "test:contracts": "hardhat compile && node --test test/contracts/doubleDeposit.eth.test.js",
     "test:ui": "vitest run",
     "compile": "hardhat compile",
     "deploy:base": "hardhat run scripts/deploy.js --network base"

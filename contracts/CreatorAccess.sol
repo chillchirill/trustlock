@@ -81,7 +81,6 @@ contract CreatorAccess {
 
     function payEth() external payable {
         require(!canCreate[msg.sender], "already allowed");
-        // require(ethPrice > 0, "price is zero");
         require(msg.value >= ethPrice, "not enough eth");
 
         canCreate[msg.sender] = true;
@@ -102,7 +101,6 @@ contract CreatorAccess {
         require(!canCreate[msg.sender], "already allowed");
 
         uint256 price = _priceForToken(token);
-        // require(price > 0, "price is zero");
         require(
             IAccessErc20(token).allowance(msg.sender, address(this)) >= price,
             "not enough allowance"

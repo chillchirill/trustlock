@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: "jsdom",
+      exclude: ["**/node_modules/**", "**/dist/**", "test/contracts/**"],
       globals: true,
       setupFiles: ["./src/test/setup.js"],
     },
