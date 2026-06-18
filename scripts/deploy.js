@@ -9,6 +9,9 @@ const PLACEHOLDER_MNEMONIC =
   "word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12";
 
 const DEPLOYMENT_DIR = path.join("deployments", "base");
+const BASE_USDT = "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2";
+const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+const BASE_EURC = "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42";
 
 function validateMnemonic() {
   const mnemonic = process.env.MNEMONIC?.trim() ?? "";
@@ -42,21 +45,59 @@ async function main() {
   console.log(`Deployer: ${deployer.address}`);
   console.log(`Balance: ${ethers.formatEther(balance)} ETH`);
 
+  const CreatorAccess = await ethers.getContractFactory(
+    "CreatorAccess",
+    deployer,
+  );
   const DoubleDeposit = await ethers.getContractFactory(
     "DoubleDeposit",
     deployer,
   );
 
+  console.log("Deploying CreatorAccess...");
+
+  const creatorAccess = await CreatorAccess.deploy(BASE_USDT, BASE_USDC, BASE_EURC);
+  await creatorAccess.waitForDeployment();
+
+  const creatorAccessAddress = await creatorAccess.getAddress();
+  const creatorAccessDeploymentTx = creatorAccess.deploymentTransaction();
+
+  console.log(`CreatorAccess deployed to: ${creatorAccessAddress}`);
   console.log("Deploying DoubleDeposit...");
 
-  const doubleDeposit = await DoubleDeposit.deploy();
+  const doubleDeposit = await DoubleDeposit.deploy(creatorAccessAddress);
   await doubleDeposit.waitForDeployment();
 
   const address = await doubleDeposit.getAddress();
   const deploymentTx = doubleDeposit.deploymentTransaction();
+  const creatorAccessAbiJson = CreatorAccess.interface.formatJson();
   const abiJson = DoubleDeposit.interface.formatJson();
 
   await mkdir(DEPLOYMENT_DIR, { recursive: true });
+  await writeFile(
+    path.join(DEPLOYMENT_DIR, "CreatorAccess.abi.json"),
+    `${creatorAccessAbiJson}\n`,
+  );
+  await writeFile(
+    path.join(DEPLOYMENT_DIR, "CreatorAccess.address.json"),
+    `${JSON.stringify(
+      {
+        network: "base",
+        chainId: 8453,
+        contractName: "CreatorAccess",
+        address: creatorAccessAddress,
+        owner: deployer.address,
+        tokens: {
+          usdt: BASE_USDT,
+          usdc: BASE_USDC,
+          eurc: BASE_EURC,
+        },
+        deploymentTransaction: creatorAccessDeploymentTx?.hash ?? null,
+      },
+      null,
+      2,
+    )}\n`,
+  );
   await writeFile(
     path.join(DEPLOYMENT_DIR, "DoubleDeposit.abi.json"),
     `${abiJson}\n`,
@@ -69,6 +110,7 @@ async function main() {
         chainId: 8453,
         contractName: "DoubleDeposit",
         address,
+        creatorAccessAddress,
         deploymentTransaction: deploymentTx?.hash ?? null,
       },
       null,
@@ -76,6 +118,18 @@ async function main() {
     )}\n`,
   );
 
+  console.log(
+    `CreatorAccess ABI saved to: ${path.join(
+      DEPLOYMENT_DIR,
+      "CreatorAccess.abi.json",
+    )}`,
+  );
+  console.log(
+    `CreatorAccess address saved to: ${path.join(
+      DEPLOYMENT_DIR,
+      "CreatorAccess.address.json",
+    )}`,
+  );
   console.log(`DoubleDeposit deployed to: ${address}`);
   console.log(
     `ABI saved to: ${path.join(DEPLOYMENT_DIR, "DoubleDeposit.abi.json")}`,
@@ -87,8 +141,12 @@ async function main() {
     )}`,
   );
 
+  if (creatorAccessDeploymentTx !== null) {
+    console.log(`CreatorAccess deployment tx: ${creatorAccessDeploymentTx.hash}`);
+  }
+
   if (deploymentTx !== null) {
-    console.log(`Deployment tx: ${deploymentTx.hash}`);
+    console.log(`DoubleDeposit deployment tx: ${deploymentTx.hash}`);
   }
 }
 

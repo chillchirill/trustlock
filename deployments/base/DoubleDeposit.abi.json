@@ -1,104 +1,329 @@
 [
   {
-    "type": "event",
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_creatorAccess",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
     "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "initiator",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "oponent",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
     "name": "create",
-    "inputs": [
-      { "type": "address", "name": "initiator", "indexed": true },
-      { "type": "address", "name": "oponent", "indexed": true },
-      { "type": "uint256", "name": "index", "indexed": false }
-    ]
+    "type": "event"
   },
   {
-    "type": "event",
     "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "initiator",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "oponent",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
     "name": "oponent",
-    "inputs": [
-      { "type": "address", "name": "initiator", "indexed": true },
-      { "type": "address", "name": "oponent", "indexed": true },
-      { "type": "uint256", "name": "index", "indexed": false }
-    ]
+    "type": "event"
   },
   {
-    "type": "event",
     "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "initiator",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "oponent",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
     "name": "withdraw",
-    "inputs": [
-      { "type": "address", "name": "initiator", "indexed": true },
-      { "type": "address", "name": "oponent", "indexed": true },
-      { "type": "uint256", "name": "index", "indexed": false }
-    ]
+    "type": "event"
   },
   {
-    "type": "function",
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "initiator",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "oponent",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "signer",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "bool",
+        "name": "action",
+        "type": "bool"
+      }
+    ],
+    "name": "withdrawAgreement",
+    "type": "event"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bool",
+        "name": "action",
+        "type": "bool"
+      }
+    ],
+    "name": "agreeWithdraw",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_coin",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "_oponent",
+        "type": "address"
+      },
+      {
+        "internalType": "uint128",
+        "name": "_AmountInitiator",
+        "type": "uint128"
+      },
+      {
+        "internalType": "uint128",
+        "name": "_planedAmountOponent",
+        "type": "uint128"
+      },
+      {
+        "internalType": "bool",
+        "name": "_oponentCanControl",
+        "type": "bool"
+      }
+    ],
     "name": "createErc20",
-    "constant": false,
-    "payable": false,
-    "inputs": [
-      { "type": "address", "name": "_coin" },
-      { "type": "address", "name": "_oponent" },
-      { "type": "uint128", "name": "_AmountInitiator" },
-      { "type": "uint128", "name": "_planedAmountOponent" }
-    ],
-    "outputs": [{ "type": "uint256", "name": "index" }]
-  },
-  {
-    "type": "function",
-    "name": "createEth",
-    "constant": false,
-    "stateMutability": "payable",
-    "payable": true,
-    "inputs": [
-      { "type": "address", "name": "_oponent" },
-      { "type": "uint128", "name": "_planedAmountOponent" }
-    ],
-    "outputs": [{ "type": "uint256", "name": "index" }]
-  },
-  {
-    "type": "function",
-    "name": "getSecDep",
-    "constant": true,
-    "stateMutability": "view",
-    "payable": false,
-    "inputs": [{ "type": "uint256", "name": "index" }],
     "outputs": [
       {
-        "type": "tuple",
-        "name": "",
-        "components": [
-          { "type": "address", "name": "initiator" },
-          { "type": "address", "name": "oponent" },
-          { "type": "uint128", "name": "AmountInitiator" },
-          { "type": "uint128", "name": "planedAmountOponent" },
-          { "type": "bool", "name": "oponentDeposit" },
-          { "type": "address", "name": "coin" }
-        ]
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
       }
-    ]
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
   },
   {
-    "type": "function",
-    "name": "oponentDepositErc20",
-    "constant": false,
-    "payable": false,
-    "inputs": [{ "type": "uint256", "name": "index" }],
-    "outputs": []
-  },
-  {
-    "type": "function",
-    "name": "oponentDepositEth",
-    "constant": false,
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_oponent",
+        "type": "address"
+      },
+      {
+        "internalType": "uint128",
+        "name": "_planedAmountOponent",
+        "type": "uint128"
+      },
+      {
+        "internalType": "bool",
+        "name": "_oponentCanControl",
+        "type": "bool"
+      }
+    ],
+    "name": "createEth",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
     "stateMutability": "payable",
-    "payable": true,
-    "inputs": [{ "type": "uint256", "name": "index" }],
-    "outputs": []
+    "type": "function"
   },
   {
-    "type": "function",
+    "inputs": [],
+    "name": "creatorAccess",
+    "outputs": [
+      {
+        "internalType": "contract ICreatorAccess",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
+    "name": "getSecDep",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "address",
+            "name": "initiator",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "oponent",
+            "type": "address"
+          },
+          {
+            "internalType": "uint128",
+            "name": "AmountInitiator",
+            "type": "uint128"
+          },
+          {
+            "internalType": "uint128",
+            "name": "planedAmountOponent",
+            "type": "uint128"
+          },
+          {
+            "internalType": "bool",
+            "name": "oponentDeposit",
+            "type": "bool"
+          },
+          {
+            "internalType": "address",
+            "name": "coin",
+            "type": "address"
+          },
+          {
+            "internalType": "bool",
+            "name": "oponentCanControl",
+            "type": "bool"
+          },
+          {
+            "internalType": "bool",
+            "name": "initiatorAgreeWithdraw",
+            "type": "bool"
+          },
+          {
+            "internalType": "bool",
+            "name": "oponentAgreeWithdraw",
+            "type": "bool"
+          }
+        ],
+        "internalType": "struct DoubleDeposit.secdep",
+        "name": "",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
+    "name": "oponentDepositErc20",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
+    "name": "oponentDepositEth",
+    "outputs": [],
+    "stateMutability": "payable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
     "name": "withdrawBoth",
-    "constant": false,
-    "payable": false,
-    "inputs": [{ "type": "uint256", "name": "index" }],
-    "outputs": []
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
   }
 ]

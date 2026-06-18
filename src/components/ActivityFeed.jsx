@@ -7,6 +7,7 @@ export default function ActivityFeed({
   busy,
   deposits,
   feedLoading,
+  onAgreeWithdraw,
   onApprove,
   onDeposit,
   onRefresh,
@@ -43,6 +44,7 @@ export default function ActivityFeed({
             busy={busy}
             deposit={deposit}
             onApprove={() => onApprove(deposit)}
+            onAgreeWithdraw={(action) => onAgreeWithdraw(deposit, action)}
             onDeposit={() => onDeposit(deposit)}
             onWithdraw={() => onWithdraw(deposit)}
           />

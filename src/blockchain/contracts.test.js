@@ -3,8 +3,12 @@ import {
   MISSING_CONTRACT_CODE_MESSAGE,
   assertContractCode,
   assertSufficientAllowance,
+  getReadOnlyCreatorAccess,
+  getReadOnlyDoubleDeposit,
   hasContractCode,
 } from "./contracts";
+import { CREATOR_ACCESS_ADDRESS, DOUBLE_DEPOSIT_ADDRESS } from "../config/base";
+import { ERC20_ABI } from "../contracts/abi";
 
 describe("contract helpers", () => {
   it("detects missing and valid contract bytecode", () => {
@@ -48,6 +52,17 @@ describe("contract helpers", () => {
 
   it("accepts sufficient ERC-20 allowance", () => {
     expect(assertSufficientAllowance({ allowance: 100n, amount: 100n })).to.equal(
+      true,
+    );
+  });
+
+  it("creates read-only contract helpers for configured addresses", () => {
+    expect(getReadOnlyDoubleDeposit({}).target).to.equal(DOUBLE_DEPOSIT_ADDRESS);
+    expect(getReadOnlyCreatorAccess({}).target).to.equal(CREATOR_ACCESS_ADDRESS);
+  });
+
+  it("exposes transferFrom in the shared ERC-20 ABI", () => {
+    expect(ERC20_ABI.some((entry) => entry.includes("transferFrom"))).to.equal(
       true,
     );
   });

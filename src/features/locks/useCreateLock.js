@@ -13,6 +13,7 @@ import { shouldWarnForOpponentCode } from "./depositModel";
 
 export function useCreateLock({
   account,
+  canCreate,
   connection,
   tokens,
   setBusy,
@@ -27,6 +28,7 @@ export function useCreateLock({
     initiatorAmount: "",
     opponentAmount: "",
     customAddress: "",
+    oponentCanControl: false,
   });
   const [customToken, setCustomToken] = useState(null);
   const [riskModal, setRiskModal] = useState({
@@ -59,12 +61,16 @@ export function useCreateLock({
       throw new Error("Connect a wallet before continuing.");
     }
 
+    if (!canCreate) {
+      throw new Error("Pay the creator access fee before creating a lock.");
+    }
+
     await assertContractCode(
       connection.provider,
       DOUBLE_DEPOSIT_ADDRESS,
       "TrustLock",
     );
-  }, [account, connection?.provider, connection?.signer]);
+  }, [account, canCreate, connection?.provider, connection?.signer]);
 
   const requireTokenDecimals = useCallback(() => {
     if (selectedToken.decimals === null || selectedToken.decimals === undefined) {
@@ -222,9 +228,14 @@ export function useCreateLock({
         let tx;
 
         if (selectedToken.kind === "native") {
-          tx = await doubleDeposit.createEth(form.opponent, opponentAmount, {
-            value: initiatorAmount,
-          });
+          tx = await doubleDeposit.createEth(
+            form.opponent,
+            opponentAmount,
+            form.oponentCanControl,
+            {
+              value: initiatorAmount,
+            },
+          );
         } else {
           if (!isAddress(selectedTokenAddress)) {
             throw new Error("Enter a valid ERC-20 token address.");
@@ -251,6 +262,7 @@ export function useCreateLock({
             form.opponent,
             initiatorAmount,
             opponentAmount,
+            form.oponentCanControl,
           );
         }
 
@@ -261,6 +273,7 @@ export function useCreateLock({
           opponent: "",
           initiatorAmount: "",
           opponentAmount: "",
+          oponentCanControl: false,
         }));
         await refreshCreateAllowance();
         await loadDeposits();
@@ -276,6 +289,7 @@ export function useCreateLock({
       connection?.signer,
       ensureOpponentRiskAccepted,
       form.initiatorAmount,
+      form.oponentCanControl,
       form.opponent,
       form.opponentAmount,
       loadDeposits,

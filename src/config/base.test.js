@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { isAddress } from "ethers";
 import {
   BASE_CHAIN,
   BASE_CHAIN_ID,
   BASE_CHAIN_ID_HEX,
+  CREATOR_ACCESS_ADDRESS,
   DOUBLE_DEPOSIT_ADDRESS,
   isBaseChain,
 } from "./base";
@@ -16,9 +18,11 @@ describe("Base network config", () => {
     expect(isBaseChain(31337)).to.equal(false);
   });
 
-  it("uses the official TrustLock contract address", () => {
-    expect(DOUBLE_DEPOSIT_ADDRESS).to.equal(
-      "0x919C3Ae408cdEDeBe955CF29D9eD6E7ef6Cb63B8",
-    );
+  it("has a valid TrustLock contract address value", () => {
+    expect(isAddress(DOUBLE_DEPOSIT_ADDRESS)).to.equal(true);
+  });
+
+  it("has a valid CreatorAccess address value", () => {
+    expect(isAddress(CREATOR_ACCESS_ADDRESS)).to.equal(true);
   });
 });

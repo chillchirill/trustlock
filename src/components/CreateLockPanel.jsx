@@ -6,6 +6,7 @@ import TokenIcon from "./TokenIcon";
 export default function CreateLockPanel({
   account,
   busy,
+  canCreate,
   createNeedsApproval,
   form,
   isErc20Create,
@@ -105,6 +106,20 @@ export default function CreateLockPanel({
         )}
       </div>
 
+      <label className="permission-toggle">
+        <input
+          type="checkbox"
+          checked={form.oponentCanControl}
+          onChange={(event) =>
+            onUpdateForm("oponentCanControl", event.target.checked)
+          }
+        />
+        <span>
+          <strong>Give opponent withdraw control</strong>
+          <small>Withdraw will require both approvals.</small>
+        </span>
+      </label>
+
       <div className="create-footer">
         <div className="approval-note">
           <strong>{isErc20Create ? "ERC-20 approval" : "Native coin"}</strong>
@@ -120,7 +135,7 @@ export default function CreateLockPanel({
         <button
           type="button"
           className="primary-button create-action"
-          disabled={busy || !account}
+          disabled={busy || !account || !canCreate}
           onClick={onSubmit}
         >
           {busy ? (
@@ -130,11 +145,13 @@ export default function CreateLockPanel({
           ) : (
             <Lock size={18} />
           )}
-          {createNeedsApproval
-            ? "Approve TrustLock"
-            : selectedToken.kind === "native"
-              ? "Create ETH lock"
-              : "Create ERC-20 lock"}
+          {!canCreate
+            ? "Unlock creator access first"
+            : createNeedsApproval
+              ? "Approve TrustLock"
+              : selectedToken.kind === "native"
+                ? "Create ETH lock"
+                : "Create ERC-20 lock"}
         </button>
       </div>
     </section>

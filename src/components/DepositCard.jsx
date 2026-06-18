@@ -3,14 +3,17 @@ import {
   CheckCircle2,
   ChevronRight,
   ShieldCheck,
+  XCircle,
 } from "lucide-react";
 import { ZeroAddress } from "ethers";
 import { findKnownTokenByAddress } from "../config/tokens";
 import { formatAmount, shortenAddress } from "../utils/amounts";
 import {
   getAvailableActions,
+  getControlLabel,
   getDepositRole,
   getDepositStatus,
+  getWithdrawVoteLabel,
   hasEnoughAllowance,
 } from "../features/locks/depositModel";
 import StatusBadge from "./StatusBadge";
@@ -23,6 +26,7 @@ export default function DepositCard({
   busy,
   deposit,
   onApprove,
+  onAgreeWithdraw,
   onDeposit,
   onWithdraw,
 }) {
@@ -85,6 +89,28 @@ export default function DepositCard({
               Withdraw
             </button>
           )}
+          {actions.includes("agreeWithdraw") && (
+            <button
+              type="button"
+              className="primary-button compact"
+              disabled={busy}
+              onClick={() => onAgreeWithdraw(true)}
+            >
+              <CheckCircle2 size={17} />
+              Approve withdraw
+            </button>
+          )}
+          {actions.includes("cancelWithdrawAgreement") && (
+            <button
+              type="button"
+              className="secondary-button compact"
+              disabled={busy}
+              onClick={() => onAgreeWithdraw(false)}
+            >
+              <XCircle size={17} />
+              Cancel approval
+            </button>
+          )}
           {actions.includes("depositEth") && (
             <button
               type="button"
@@ -127,6 +153,33 @@ export default function DepositCard({
         <div>
           <span>State</span>
           <strong>{deposit.oponentDeposit ? "Both deposits in" : "Waiting"}</strong>
+        </div>
+        <div>
+          <span>Control</span>
+          <strong>{getControlLabel(deposit)}</strong>
+        </div>
+        <div>
+          <span>Withdraw vote</span>
+          <strong className="control-pills">
+            <span
+              className={
+                deposit.initiatorAgreeWithdraw
+                  ? "vote-pill vote-pill-yes"
+                  : "vote-pill"
+              }
+            >
+              I: {getWithdrawVoteLabel(deposit.initiatorAgreeWithdraw)}
+            </span>
+            <span
+              className={
+                deposit.oponentAgreeWithdraw
+                  ? "vote-pill vote-pill-yes"
+                  : "vote-pill"
+              }
+            >
+              O: {getWithdrawVoteLabel(deposit.oponentAgreeWithdraw)}
+            </span>
+          </strong>
         </div>
       </div>
     </article>

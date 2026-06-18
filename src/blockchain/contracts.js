@@ -1,6 +1,10 @@
 import { Contract, isAddress } from "ethers";
-import { DOUBLE_DEPOSIT_ADDRESS } from "../config/base";
-import { DOUBLE_DEPOSIT_ABI, ERC20_ABI } from "../contracts/abi";
+import { CREATOR_ACCESS_ADDRESS, DOUBLE_DEPOSIT_ADDRESS } from "../config/base";
+import {
+  CREATOR_ACCESS_ABI,
+  DOUBLE_DEPOSIT_ABI,
+  ERC20_ABI,
+} from "../contracts/abi";
 
 export const MISSING_CONTRACT_CODE_MESSAGE =
   "The TrustLock contract was not found on Base Mainnet at the configured address.";
@@ -11,6 +15,14 @@ export function getReadOnlyDoubleDeposit(provider) {
 
 export function getWritableDoubleDeposit(signer) {
   return new Contract(DOUBLE_DEPOSIT_ADDRESS, DOUBLE_DEPOSIT_ABI, signer);
+}
+
+export function getReadOnlyCreatorAccess(provider) {
+  return new Contract(CREATOR_ACCESS_ADDRESS, CREATOR_ACCESS_ABI, provider);
+}
+
+export function getWritableCreatorAccess(signer) {
+  return new Contract(CREATOR_ACCESS_ADDRESS, CREATOR_ACCESS_ABI, signer);
 }
 
 export function getErc20Contract(address, providerOrSigner) {

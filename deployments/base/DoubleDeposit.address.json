@@ -3,5 +3,6 @@
   "chainId": 8453,
   "contractName": "DoubleDeposit",
   "address": "0x919C3Ae408cdEDeBe955CF29D9eD6E7ef6Cb63B8",
+  "creatorAccessAddress": "0x0000000000000000000000000000000000000000",
   "deploymentTransaction": "0x041d43770b45f2a9c737b5903a18a8ced33ad96c0ac922bbd3520265f6d540a2"
 }

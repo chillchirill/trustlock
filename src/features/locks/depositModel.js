@@ -73,6 +73,11 @@ export function normalizeSecDep(secdep, index, meta = {}) {
     ),
     oponentDeposit: Boolean(secdep.oponentDeposit ?? secdep[4]),
     coin: secdep.coin,
+    oponentCanControl: Boolean(secdep.oponentCanControl ?? secdep[6]),
+    initiatorAgreeWithdraw: Boolean(
+      secdep.initiatorAgreeWithdraw ?? secdep[7],
+    ),
+    oponentAgreeWithdraw: Boolean(secdep.oponentAgreeWithdraw ?? secdep[8]),
     ...meta,
   };
 }
@@ -97,25 +102,95 @@ export function getDepositRole(deposit, account) {
 export function getDepositStatus(deposit, account) {
   const role = getDepositRole(deposit, account);
 
-  if (deposit.oponentDeposit) {
-    return role === "initiator" ? "readyToWithdraw" : "lockedUntilWithdraw";
-  }
-
-  if (role === "oponent") {
+  if (!deposit.oponentDeposit && role === "oponent") {
     return "yourDepositNeeded";
   }
 
-  return "waitingForOpponent";
+  if (!deposit.oponentDeposit) {
+    return "waitingForOpponent";
+  }
+
+  if (!deposit.oponentCanControl) {
+    return role === "initiator" ? "readyToWithdraw" : "lockedUntilWithdraw";
+  }
+
+  if (deposit.initiatorAgreeWithdraw && deposit.oponentAgreeWithdraw) {
+    return "readyToWithdraw";
+  }
+
+  if (
+    (role === "initiator" && !deposit.initiatorAgreeWithdraw) ||
+    (role === "oponent" && !deposit.oponentAgreeWithdraw)
+  ) {
+    return "yourApprovalNeeded";
+  }
+
+  return "waitingForApproval";
 }
 
 export function getAvailableActions(deposit, account) {
   const role = getDepositRole(deposit, account);
 
-  if (role === "initiator") {
+  if (role === "oponent" && !deposit.oponentDeposit) {
+    return [
+      deposit.coin?.toLowerCase() === ZeroAddress.toLowerCase()
+        ? "depositEth"
+        : "depositErc20",
+    ];
+  }
+
+  if (!deposit.oponentDeposit) {
+    return [];
+  }
+
+  if (!deposit.oponentCanControl) {
+    return role === "initiator" ? ["withdraw"] : [];
+  }
+
+  if (role !== "initiator" && role !== "oponent") {
+    return [];
+  }
+
+  if (deposit.initiatorAgreeWithdraw && deposit.oponentAgreeWithdraw) {
     return ["withdraw"];
   }
 
-  if (role === "oponent" && !deposit.oponentDeposit) {
+  const userAgreed =
+    role === "initiator"
+      ? deposit.initiatorAgreeWithdraw
+      : deposit.oponentAgreeWithdraw;
+
+  if (userAgreed) {
+    return ["cancelWithdrawAgreement"];
+  }
+
+  return ["agreeWithdraw"];
+}
+
+export function getWithdrawVoteLabel(value) {
+  return value ? "yes" : "no";
+}
+
+export function getControlLabel(deposit) {
+  return deposit.oponentCanControl ? "Both" : "Initiator only";
+}
+
+export function getUserWithdrawAgreement(deposit, account) {
+  const role = getDepositRole(deposit, account);
+
+  if (role === "initiator") {
+    return deposit.initiatorAgreeWithdraw;
+  }
+
+  if (role === "oponent") {
+    return deposit.oponentAgreeWithdraw;
+  }
+
+  return false;
+}
+
+export function getOpponentDepositAction(deposit) {
+  if (!deposit.oponentDeposit) {
     return [
       deposit.coin?.toLowerCase() === ZeroAddress.toLowerCase()
         ? "depositEth"

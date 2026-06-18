@@ -1,5 +1,6 @@
 import { ChevronDown, Copy, Wallet } from "lucide-react";
 import { BASE_CHAIN } from "../config/base";
+import { getInjectedWalletKey } from "../blockchain/wallet";
 import { shortenAddress } from "../utils/amounts";
 
 export default function WalletHeader({
@@ -42,8 +43,7 @@ export default function WalletHeader({
             </button>
             <div className="wallet-popover">
               {wallets.map((wallet) => {
-                const key =
-                  wallet.info?.uuid || wallet.info?.rdns || wallet.info?.name;
+                const key = getInjectedWalletKey(wallet);
                 return (
                   <button
                     type="button"

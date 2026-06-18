@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   getAvailableActions,
+  getControlLabel,
   getCreateSubmitMode,
   getDepositRole,
   getDepositStatus,
+  getWithdrawVoteLabel,
   hasEnoughAllowance,
   isDeletedDeposit,
   mergeDepositEvents,
@@ -54,15 +56,77 @@ describe("deposit model", () => {
         planedAmountOponent: 50n,
         oponentDeposit: false,
         coin: erc20,
+        oponentCanControl: true,
+        initiatorAgreeWithdraw: true,
+        oponentAgreeWithdraw: false,
       },
       7,
     );
 
+    expect(deposit.oponentCanControl).to.equal(true);
+    expect(deposit.initiatorAgreeWithdraw).to.equal(true);
+    expect(deposit.oponentAgreeWithdraw).to.equal(false);
+    expect(getControlLabel(deposit)).to.equal("Both");
+    expect(getWithdrawVoteLabel(deposit.initiatorAgreeWithdraw)).to.equal("yes");
     expect(getDepositRole(deposit, oponent)).to.equal("oponent");
     expect(getDepositStatus(deposit, oponent)).to.equal("yourDepositNeeded");
     expect(getAvailableActions(deposit, oponent)).to.deep.equal(["depositErc20"]);
     expect(hasEnoughAllowance(49n, 50n)).to.equal(false);
     expect(hasEnoughAllowance(50n, 50n)).to.equal(true);
+  });
+
+  it("defaults new withdraw-control fields to false for old tuple shapes", () => {
+    const deposit = normalizeSecDep(
+      {
+        initiator,
+        oponent,
+        AmountInitiator: 100n,
+        planedAmountOponent: 50n,
+        oponentDeposit: true,
+        coin: zero,
+      },
+      8,
+    );
+
+    expect(deposit.oponentCanControl).to.equal(false);
+    expect(deposit.initiatorAgreeWithdraw).to.equal(false);
+    expect(deposit.oponentAgreeWithdraw).to.equal(false);
+    expect(getAvailableActions(deposit, initiator)).to.deep.equal(["withdraw"]);
+    expect(getAvailableActions(deposit, oponent)).to.deep.equal([]);
+  });
+
+  it("derives withdraw approval statuses and actions for both participants", () => {
+    const deposit = normalizeSecDep(
+      {
+        initiator,
+        oponent,
+        AmountInitiator: 100n,
+        planedAmountOponent: 50n,
+        oponentDeposit: true,
+        coin: zero,
+        oponentCanControl: true,
+        initiatorAgreeWithdraw: false,
+        oponentAgreeWithdraw: true,
+      },
+      9,
+    );
+
+    expect(getDepositStatus(deposit, initiator)).to.equal("yourApprovalNeeded");
+    expect(getAvailableActions(deposit, initiator)).to.deep.equal([
+      "agreeWithdraw",
+    ]);
+    expect(getDepositStatus(deposit, oponent)).to.equal("waitingForApproval");
+    expect(getAvailableActions(deposit, oponent)).to.deep.equal([
+      "cancelWithdrawAgreement",
+    ]);
+
+    const ready = {
+      ...deposit,
+      initiatorAgreeWithdraw: true,
+      oponentAgreeWithdraw: true,
+    };
+    expect(getDepositStatus(ready, initiator)).to.equal("readyToWithdraw");
+    expect(getAvailableActions(ready, initiator)).to.deep.equal(["withdraw"]);
   });
 
   it("detects deleted cells, opponent contract risk, and create submit mode", () => {

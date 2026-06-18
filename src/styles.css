@@ -31,6 +31,7 @@
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -46,6 +47,15 @@ input {
 
 button {
   cursor: pointer;
+}
+
+button:focus {
+  outline: none;
+}
+
+button:focus-visible {
+  outline: 3px solid #dce7ff;
+  outline-offset: 2px;
 }
 
 button:disabled {
@@ -246,7 +256,9 @@ button:disabled {
 }
 
 .create-panel,
-.activity-panel {
+.activity-panel,
+.creator-access-panel,
+.admin-panel {
   margin-top: 18px;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
@@ -254,7 +266,9 @@ button:disabled {
   box-shadow: var(--shadow-soft);
 }
 
-.create-panel {
+.create-panel,
+.creator-access-panel,
+.admin-panel {
   padding: 20px;
 }
 
@@ -438,6 +452,11 @@ input:focus {
   padding: 0 12px;
 }
 
+.secondary-button.compact {
+  min-height: 36px;
+  padding: 0 12px;
+}
+
 .secondary-button,
 .ghost-button {
   border-color: var(--border-soft);
@@ -449,6 +468,34 @@ input:focus {
 .secondary-button:hover,
 .ghost-button:hover {
   background: var(--bg-hover);
+}
+
+.permission-toggle {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: var(--bg-subtle);
+  color: var(--text-default);
+}
+
+.permission-toggle input {
+  width: 18px;
+  min-height: 18px;
+  margin-top: 3px;
+}
+
+.permission-toggle span {
+  display: grid;
+  gap: 2px;
+}
+
+.permission-toggle small {
+  color: var(--text-muted);
+  font-weight: 700;
 }
 
 .activity-panel {
@@ -533,6 +580,16 @@ input:focus {
   color: var(--neutral);
 }
 
+.status-yourApprovalNeeded {
+  background: #eef6ff;
+  color: var(--brand-dark);
+}
+
+.status-waitingForApproval {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
 .status-border-waitingForOpponent {
   box-shadow: inset 4px 0 0 var(--warning);
 }
@@ -549,6 +606,14 @@ input:focus {
   box-shadow: inset 4px 0 0 var(--neutral);
 }
 
+.status-border-yourApprovalNeeded {
+  box-shadow: inset 4px 0 0 var(--brand);
+}
+
+.status-border-waitingForApproval {
+  box-shadow: inset 4px 0 0 var(--warning);
+}
+
 .amount-stack {
   text-align: right;
 }
@@ -562,6 +627,7 @@ input:focus {
 .row-action {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
 }
 
 .quiet-icon {
@@ -570,7 +636,7 @@ input:focus {
 
 .activity-details {
   display: grid;
-  grid-template-columns: 76px repeat(3, minmax(0, 1fr));
+  grid-template-columns: 76px repeat(5, minmax(0, 1fr));
   gap: 10px;
   padding: 0 20px 16px 76px;
 }
@@ -584,6 +650,81 @@ input:focus {
 .activity-details strong {
   overflow-wrap: anywhere;
   font-size: 0.9rem;
+}
+
+.control-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.vote-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--neutral-bg);
+  color: var(--neutral);
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+
+.vote-pill-yes {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.access-payment-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.access-token-rail {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+.access-action {
+  min-width: 210px;
+}
+
+.admin-owner {
+  max-width: 430px;
+}
+
+.admin-owner strong {
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+}
+
+.admin-panel h1,
+.admin-panel p {
+  margin: 4px 0 0;
+}
+
+.admin-panel p {
+  color: var(--text-muted);
+}
+
+.admin-price-grid {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.admin-price-row {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) minmax(160px, 0.55fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: var(--bg-subtle);
 }
 
 .modal-backdrop {
@@ -680,9 +821,20 @@ input:focus {
     scroll-snap-type: x mandatory;
   }
 
+  .access-token-rail {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
   .token-tile {
     min-width: 150px;
     scroll-snap-align: start;
+  }
+
+  .access-token-rail .token-tile {
+    min-width: 0;
   }
 
   .activity-main {
@@ -703,6 +855,15 @@ input:focus {
   .activity-details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding-left: 20px;
+  }
+
+  .access-payment-row,
+  .admin-price-row {
+    grid-template-columns: 1fr;
+  }
+
+  .access-action {
+    width: 100%;
   }
 }
 
@@ -733,6 +894,10 @@ input:focus {
   .selected-asset,
   .primary-button.create-action {
     width: 100%;
+  }
+
+  .access-token-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .wallet-form {

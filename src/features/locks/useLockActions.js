@@ -153,7 +153,35 @@ export function useLockActions({
     [connection?.signer, loadDeposits, requireReady, setBusy, setMessage],
   );
 
+  const agreeWithdraw = useCallback(
+    async (deposit, action) => {
+      setBusy(true);
+      setMessage("");
+      try {
+        await requireReady();
+        const doubleDeposit = getWritableDoubleDeposit(connection.signer);
+        const tx = await doubleDeposit.agreeWithdraw(deposit.index, action);
+        setMessage(
+          action
+            ? "Withdraw approval sent. Waiting for confirmation..."
+            : "Withdraw approval cancellation sent. Waiting for confirmation...",
+        );
+        await tx.wait();
+        await loadDeposits();
+        setMessage(
+          action ? "Withdraw approval confirmed." : "Withdraw approval cancelled.",
+        );
+      } catch (error) {
+        setMessage(extractErrorMessage(error));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [connection?.signer, loadDeposits, requireReady, setBusy, setMessage],
+  );
+
   return {
+    agreeWithdraw,
     approveOpponentDeposit,
     depositAsOpponent,
     withdrawBoth,

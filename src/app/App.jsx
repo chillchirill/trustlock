@@ -5,15 +5,19 @@ import {
   connectEip1193Provider,
   createWalletConnectProvider,
   discoverInjectedWallets,
+  getInjectedWalletKey,
   readWalletConnection,
 } from "../blockchain/wallet";
 import { ensureBaseNetwork } from "../blockchain/baseNetwork";
 import { extractErrorMessage } from "../utils/amounts";
+import { useCreatorAccess } from "../features/access/useCreatorAccess";
 import { useAllowances } from "../features/locks/useAllowances";
 import { useCreateLock } from "../features/locks/useCreateLock";
 import { useDepositFeed } from "../features/locks/useDepositFeed";
 import { useLockActions } from "../features/locks/useLockActions";
 import ActivityFeed from "../components/ActivityFeed";
+import AdminPanel from "../components/AdminPanel";
+import CreatorAccessPanel from "../components/CreatorAccessPanel";
 import CreateLockPanel from "../components/CreateLockPanel";
 import RiskModal from "../components/RiskModal";
 import WalletHeader from "../components/WalletHeader";
@@ -36,6 +40,8 @@ export default function App() {
   const walletConnectEnabled = Boolean(
     import.meta.env.VITE_WALLETCONNECT_PROJECT_ID,
   );
+  const isAdminRoute =
+    window.location.pathname === "/admin" || window.location.hash === "#/admin";
 
   useEffect(() => discoverInjectedWallets(setWallets), []);
 
@@ -44,8 +50,17 @@ export default function App() {
     provider,
   });
 
+  const creatorAccessState = useCreatorAccess({
+    account,
+    connection,
+    provider,
+    setBusy,
+    setMessage,
+  });
+
   const createLockState = useCreateLock({
     account,
+    canCreate: creatorAccessState.canCreate,
     connection,
     tokens: BASE_TOKENS,
     setBusy,
@@ -107,9 +122,7 @@ export default function App() {
   }, []);
 
   async function connectInjectedWallet(wallet) {
-    setSelectedWalletKey(
-      wallet.info?.uuid || wallet.info?.rdns || wallet.info?.name || "injected",
-    );
+    setSelectedWalletKey(getInjectedWalletKey(wallet));
     await connectSelectedProvider(wallet.provider);
   }
 
@@ -189,6 +202,9 @@ export default function App() {
 
   const notice = walletError || message;
   const noticeClass = walletError ? "notice danger" : "notice";
+  const isOwner =
+    Boolean(account && creatorAccessState.owner) &&
+    account.toLowerCase() === creatorAccessState.owner.toLowerCase();
   const dismissNotice = useCallback(() => {
     if (walletError) {
       setWalletError("");
@@ -237,30 +253,71 @@ export default function App() {
         </div>
       )}
 
-      <CreateLockPanel
-        account={account}
-        busy={busy}
-        createNeedsApproval={allowanceState.createNeedsApproval}
-        form={createLockState.form}
-        isErc20Create={createLockState.isErc20Create}
-        selectedToken={createLockState.selectedToken}
-        selectedTokenAddress={createLockState.selectedTokenAddress}
-        tokens={BASE_TOKENS}
-        onSubmit={handleCreateClick}
-        onUpdateForm={createLockState.updateForm}
-      />
+      {isAdminRoute ? (
+        !account ? (
+          <section className="admin-panel">
+            <span className="micro-label">Admin</span>
+            <h1>Connect owner wallet</h1>
+          </section>
+        ) : !isOwner ? (
+          <section className="admin-panel">
+            <span className="micro-label">Admin</span>
+            <h1>Owner wallet required</h1>
+            <p>Admin is available only for owner wallet.</p>
+          </section>
+        ) : (
+          <AdminPanel
+            busy={busy}
+            owner={creatorAccessState.owner}
+            prices={creatorAccessState.prices}
+            onUpdatePrice={creatorAccessState.updateAccessPrice}
+          />
+        )
+      ) : (
+        <>
+          {account && !creatorAccessState.canCreate && (
+            <CreatorAccessPanel
+              busy={busy}
+              loading={creatorAccessState.creatorAccessLoading}
+              paymentNeedsApproval={creatorAccessState.paymentNeedsApproval}
+              prices={creatorAccessState.prices}
+              selectedPaymentToken={creatorAccessState.selectedPaymentToken}
+              selectedPaymentTokenId={creatorAccessState.selectedPaymentTokenId}
+              selectedPrice={creatorAccessState.selectedPrice}
+              onApprove={creatorAccessState.approvePayment}
+              onPay={creatorAccessState.payForAccess}
+              onSelectToken={creatorAccessState.setSelectedPaymentToken}
+            />
+          )}
 
-      <ActivityFeed
-        account={account}
-        allowances={allowanceState.depositAllowances}
-        busy={busy}
-        deposits={deposits}
-        feedLoading={feedLoading}
-        onApprove={lockActions.approveOpponentDeposit}
-        onDeposit={lockActions.depositAsOpponent}
-        onRefresh={loadDeposits}
-        onWithdraw={lockActions.withdrawBoth}
-      />
+          <CreateLockPanel
+            account={account}
+            busy={busy}
+            canCreate={creatorAccessState.canCreate}
+            createNeedsApproval={allowanceState.createNeedsApproval}
+            form={createLockState.form}
+            isErc20Create={createLockState.isErc20Create}
+            selectedToken={createLockState.selectedToken}
+            selectedTokenAddress={createLockState.selectedTokenAddress}
+            tokens={BASE_TOKENS}
+            onSubmit={handleCreateClick}
+            onUpdateForm={createLockState.updateForm}
+          />
+
+          <ActivityFeed
+            account={account}
+            allowances={allowanceState.depositAllowances}
+            busy={busy}
+            deposits={deposits}
+            feedLoading={feedLoading}
+            onAgreeWithdraw={lockActions.agreeWithdraw}
+            onApprove={lockActions.approveOpponentDeposit}
+            onDeposit={lockActions.depositAsOpponent}
+            onRefresh={loadDeposits}
+            onWithdraw={lockActions.withdrawBoth}
+          />
+        </>
+      )}
 
       <RiskModal
         open={createLockState.riskModal.open}

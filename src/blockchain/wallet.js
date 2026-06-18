@@ -3,16 +3,37 @@ import { BrowserProvider } from "ethers";
 import { BASE_CHAIN_ID, BASE_RPC_URL } from "../config/base";
 import { ensureBaseNetwork } from "./baseNetwork";
 
+export function getInjectedWalletKey(detail) {
+  if (detail?.info?.rdns && detail.info.rdns !== "legacy.window.ethereum") {
+    return detail.info.rdns;
+  }
+
+  if (detail?.provider?.isMetaMask) {
+    return "io.metamask";
+  }
+
+  return detail?.info?.uuid || detail?.info?.name || "injected";
+}
+
 export function discoverInjectedWallets(onWallets) {
   const wallets = new Map();
+  const providersSeen = new WeakSet();
 
   function addWallet(detail) {
     if (!detail?.provider) {
       return;
     }
 
-    const key =
-      detail.info?.uuid || detail.info?.rdns || detail.info?.name || "injected";
+    const key = getInjectedWalletKey(detail);
+    if (providersSeen.has(detail.provider)) {
+      return;
+    }
+
+    if (detail.provider.isMetaMask && wallets.has("io.metamask")) {
+      return;
+    }
+
+    providersSeen.add(detail.provider);
     wallets.set(key, detail);
     onWallets(Array.from(wallets.values()));
   }

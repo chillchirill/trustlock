@@ -3,6 +3,8 @@ export const STATUS_LABELS = {
   yourDepositNeeded: "Your deposit needed",
   readyToWithdraw: "Ready to withdraw",
   lockedUntilWithdraw: "Funds deposited",
+  yourApprovalNeeded: "Your approval needed",
+  waitingForApproval: "Waiting for approval",
 };
 
 export const ROLE_LABELS = {

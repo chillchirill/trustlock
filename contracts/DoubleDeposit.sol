@@ -13,8 +13,11 @@ interface IERC20 {
     function balanceOf(address account) external view returns (uint256);
 }
 
+interface ICreatorAccess {
+    function canCreate(address account) external view returns (bool);
+}
+
 contract DoubleDeposit {
-    
     struct secdep {
         address initiator;
         address oponent;
@@ -22,7 +25,12 @@ contract DoubleDeposit {
         uint128 planedAmountOponent;
         bool oponentDeposit;
         address coin; // address(0) = ETH, otherwise ERC20
+        bool oponentCanControl;
+        bool initiatorAgreeWithdraw;
+        bool oponentAgreeWithdraw;
     }
+
+    ICreatorAccess public immutable creatorAccess;
 
     // Deleted deposits stay as empty array cells. This keeps old indexes stable
     // for historical events, but getSecDep(index) will return zeroed fields.
@@ -46,12 +54,26 @@ contract DoubleDeposit {
         uint256 index
     );
 
+    event withdrawAgreement(
+        address indexed initiator,
+        address indexed oponent,
+        uint256 index,
+        bool action
+    );
+
+    constructor(address _creatorAccess) {
+        require(_creatorAccess != address(0), "creator access is zero");
+        creatorAccess = ICreatorAccess(_creatorAccess);
+    }
+
     // 1. Create ETH deposit
     // The initiator locks ETH in this same transaction through msg.value.
     function createEth(
         address _oponent,
-        uint128 _planedAmountOponent
+        uint128 _planedAmountOponent,
+        bool _oponentCanControl
     ) external payable returns (uint256 index) {
+        require(creatorAccess.canCreate(msg.sender), "creator not allowed");
         require(_oponent != address(0), "oponent is zero");
         require(_oponent != msg.sender, "oponent is initiator");
         require(msg.value > 0, "no eth");
@@ -69,7 +91,10 @@ contract DoubleDeposit {
                 AmountInitiator: uint128(msg.value),
                 planedAmountOponent: _planedAmountOponent,
                 oponentDeposit: false,
-                coin: address(0)
+                coin: address(0),
+                oponentCanControl: _oponentCanControl,
+                initiatorAgreeWithdraw: false,
+                oponentAgreeWithdraw: false
             })
         );
 
@@ -120,8 +145,10 @@ contract DoubleDeposit {
         address _coin,
         address _oponent,
         uint128 _AmountInitiator,
-        uint128 _planedAmountOponent
+        uint128 _planedAmountOponent,
+        bool _oponentCanControl
     ) external returns (uint256 index) {
+        require(creatorAccess.canCreate(msg.sender), "creator not allowed");
         require(_coin != address(0), "coin is zero");
         require(_oponent != address(0), "oponent is zero");
         require(_oponent != msg.sender, "oponent is initiator");
@@ -150,7 +177,10 @@ contract DoubleDeposit {
                 AmountInitiator: _AmountInitiator,
                 planedAmountOponent: _planedAmountOponent,
                 oponentDeposit: false,
-                coin: _coin
+                coin: _coin,
+                oponentCanControl: _oponentCanControl,
+                initiatorAgreeWithdraw: false,
+                oponentAgreeWithdraw: false
             })
         );
 
@@ -221,17 +251,61 @@ contract DoubleDeposit {
         emit oponent(item.initiator, item.oponent, index);
     }
 
+    function agreeWithdraw(uint256 index, bool action) external {
+        require(index < secdeps.length, "bad index");
+
+        secdep storage item = secdeps[index];
+
+        require(item.initiator != address(0), "empty cell");
+        require(item.oponent != address(0), "oponent is zero");
+        require(item.oponentCanControl, "oponent control disabled");
+
+        if (msg.sender == item.initiator) {
+            item.initiatorAgreeWithdraw = action;
+        } else if (msg.sender == item.oponent) {
+            item.oponentAgreeWithdraw = action;
+        } else {
+            revert("not participant");
+        }
+
+        emit withdrawAgreement(
+            item.initiator,
+            item.oponent,
+            index,
+            action
+        );
+
+        if (item.initiatorAgreeWithdraw && item.oponentAgreeWithdraw) {
+            _withdrawBoth(index, msg.sender);
+        }
+    }
+
     // 5. Withdraw both sides
-    // Only initiator calls this.
     // Contract sends money to initiator and oponent if they have deposited.
     // Then cell becomes zeroed by delete.
     function withdrawBoth(uint256 index) external {
+        _withdrawBoth(index, msg.sender);
+    }
+
+    function _withdrawBoth(uint256 index, address actor) internal {
         require(index < secdeps.length, "bad index");
 
         secdep memory item = secdeps[index];
 
         require(item.initiator != address(0), "empty cell");
-        require(msg.sender == item.initiator, "not initiator");
+
+        if (item.oponentCanControl) {
+            require(
+                actor == item.initiator || actor == item.oponent,
+                "not participant"
+            );
+            require(
+                item.initiatorAgreeWithdraw && item.oponentAgreeWithdraw,
+                "withdraw not approved"
+            );
+        } else {
+            require(actor == item.initiator, "not initiator");
+        }
 
         // Delete before transfers protects this function from re-entering the
         // same deposit if a recipient is a contract with a fallback function.

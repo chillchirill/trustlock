@@ -7,6 +7,8 @@ describe("status labels", () => {
     expect(statusLabel("yourDepositNeeded")).to.equal("Your deposit needed");
     expect(statusLabel("readyToWithdraw")).to.equal("Ready to withdraw");
     expect(statusLabel("lockedUntilWithdraw")).to.equal("Funds deposited");
+    expect(statusLabel("yourApprovalNeeded")).to.equal("Your approval needed");
+    expect(statusLabel("waitingForApproval")).to.equal("Waiting for approval");
   });
 
   it("returns English role labels", () => {
